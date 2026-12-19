@@ -68,8 +68,8 @@ details p{margin:6px 0 0}
 <noscript><div style="max-width:520px;margin:24px auto;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)"><b>Würfelpoker läuft in dieser Vorschau nicht.</b><br>Tippe auf Teilen und wähle „In Safari öffnen“ oder „In Documents öffnen“.</div></noscript>
 
 <script>
-const KEYS=['1','2','3','4','5','6','S','F','P','G'];
-const LABEL={'1':'1','2':'2','3':'3','4':'4','5':'5','6':'6',S:'Straße',F:'Full',P:'Poker',G:'Grande'};
+const KEYS=['1','2','3','4','5','6','S','F','P','G','V'];
+const LABEL={'1':'1','2':'2','3':'3','4':'4','5':'5','6':'6',S:'Straße',F:'Full',P:'Poker',G:'Grande',V:'Servierung'};
 const BASE={S:20,F:30,P:40,G:50}, SERV=5;
 const SAVE='wuerfelblock-v3';
 let st=null, sheet=null, armed=false, setup={n:2,names:['Spalte 1','Spalte 2','','']};
@@ -91,7 +91,11 @@ function clearCell(p,k){delete st.sc[p][k];sheet=null;save();render()}
 function sheetHTML(){
   const {p,k}=sheet,e=st.sc[p][k];
   let opts;
-  if(k==='G'){
+  if(k==='V'){
+    opts=`<div class="opts" style="grid-template-columns:repeat(2,1fr)">
+      ${[['S',25],['F',35],['P',45],['G',100]].map(([key,v])=>`<button data-v="${v}">${v}<small>${LABEL[key]}</small></button>`).join('')}
+      <button class="zero" style="grid-column:1/-1" data-v="0">0<small>gestrichen</small></button></div>`;
+  }else if(k==='G'){
     opts=`<div class="opts n">
       <button style="grid-column:1/-1" data-v="100" data-s="1">100<small>serviert (1. Wurf)</small></button>
       ${[1,2,3,4,5,6].map(n=>`<button data-v="${50+n}">${50+n}<small>50 + ${n}</small></button>`).join('')}
@@ -105,7 +109,7 @@ function sheetHTML(){
     opts=`<div class="opts n">${[0,1,2,3,4,5].map(n=>`<button class="${n?'':'zero'}" data-v="${n*+k}">${n*+k}<small>${n} × ${k}</small></button>`).join('')}</div>`;
   }
   return `<div class="scrim" id="scrim"></div><div class="sheet" role="dialog" aria-label="Eintrag">
-    <h3>${esc(st.names[p])} <span>· ${LABEL[k]}${k==='G'?' · welche Zahl?':BASE[k]?'':' · wie viele Würfel?'}</span></h3>${opts}
+    <h3>${esc(st.names[p])} <span>· ${LABEL[k]}${k==='G'?' · welche Zahl?':BASE[k]||k==='V'?'':' · wie viele Würfel?'}</span></h3>${opts}
     ${e?'<button class="clear" id="clr">Eintrag löschen</button>':''}</div>`;
 }
 
@@ -119,7 +123,7 @@ function render(){
       <button class="go" id="start">Block anlegen</button>
     </div>
     <details><summary>Werte</summary>
-      <p>Zahlen 1 bis 6: Augen der Zahl zusammenzählen. Straße 20, Full 30, Poker 40, Grande 50. Servierung (im ersten Wurf) gibt 5 Punkte extra im selben Feld. Nicht geschafft: streichen (0).</p></details>`;
+      <p>Zahlen 1 bis 6: Augen der Zahl zusammenzählen. Straße 20, Full 30, Poker 40, Grande 50 plus Augenzahl. Für die zusätzliche Zeile Servierung zählt der erste Wurf. Straße 25, Full 35, Poker 45 oder Grande 100. Nicht geschafft: streichen (0).</p></details>`;
     app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{readNames();setup.n=+b.dataset.n;render()});
     document.getElementById('start').onclick=()=>{readNames();newGame()};
     return;
